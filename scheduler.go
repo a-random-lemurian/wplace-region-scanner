@@ -133,6 +133,10 @@ func (s *scheduler) Run(ctx context.Context) {
 	}
 
 	wg.Wait()
+
+	if subCtx.Err() != nil {
+		s.log.Info().Msg("All in-flight requests are done. Bye")
+	}
 }
 
 func (s *scheduler) doPixelRequest(log *zerolog.Logger, coords PixelCoords, ctx context.Context, sem *semaphore.Weighted, wg *sync.WaitGroup) {
