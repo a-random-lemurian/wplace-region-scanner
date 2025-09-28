@@ -60,8 +60,8 @@ func runStart(cmd *cobra.Command, args []string) error {
 	log := getLogger(cmd, v)
 	log.Info().Msg("Loaded configuration file.")
 
-	rate := rate.NewLimiter(1, 1)
-	
+	rate := rate.NewLimiter(2, 1)
+
 	client, err := newUTLSClient(utls.HelloFirefox_Auto, log)
 	if err != nil {
 		panic(err)
