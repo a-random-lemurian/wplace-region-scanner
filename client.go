@@ -21,9 +21,9 @@ type WplaceRegionApiClient struct {
 }
 
 type WplacePixelResponse struct {
-	pixel WplacePixel
-	resp  *http.Response
-	req   *http.Request
+	pixel  WplacePixel
+	resp   *http.Response
+	req    *http.Request
 	coords PixelCoords
 }
 

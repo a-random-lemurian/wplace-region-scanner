@@ -68,7 +68,7 @@ func runStart(cmd *cobra.Command, args []string) error {
 	}
 
 	ch := make(chan WplacePixelResponse)
-	
+
 	apiClientLogger := log.With().Str("subsystem", "wplace-http").Logger()
 	schedulerLogger := log.With().Str("subsystem", "scheduler").Logger()
 
@@ -79,14 +79,13 @@ func runStart(cmd *cobra.Command, args []string) error {
 	}
 
 	scheduler := &scheduler{
-		apiClient: apiClient,
+		apiClient:           apiClient,
 		maxOutgoingRequests: 4,
-		outputChannel: ch,
-		stopChannel: make(chan any),
-		log: &schedulerLogger,
+		outputChannel:       ch,
+		stopChannel:         make(chan any),
+		log:                 &schedulerLogger,
 	}
 
-	
 	rootCtx := context.Background()
 	ctx, cancel := context.WithCancel(rootCtx)
 	defer cancel()
@@ -106,13 +105,13 @@ func runStart(cmd *cobra.Command, args []string) error {
 		panic(err)
 	}
 
-	go func ()  {
+	go func() {
 		for resp := range ch {
 			err := db.writeRow(&resp)
 			if err != nil {
 				log.Error().Err(err).Msgf("Failed to write pixel info for %s", resp.coords)
 			}
-		}	
+		}
 	}()
 
 	scheduler.Run(ctx)
