@@ -103,12 +103,6 @@ func (s *scheduler) Run(ctx context.Context) {
 				PixelY: 0,
 			}
 
-			// Send current progress (non-blocking)
-			select {
-			case progressCh <- coords:
-			default:
-			}
-
 			thisRequestLogger := s.log.With().Stringer("coords", coords).Str("subsystem", "scheduler.httpRequester").Logger()
 			thisRequestLogger.Debug().Msg("added request to queue")
 
@@ -120,6 +114,13 @@ func (s *scheduler) Run(ctx context.Context) {
 				thisRequestLogger.Error().Err(err).Msg("failed to acquire semaphore")
 				continue
 			}
+
+			// Send current progress (non-blocking)
+			select {
+			case progressCh <- coords:
+			default:
+			}
+
 			wg.Add(1)
 
 			thisRequestCtx := context.Background()
@@ -127,7 +128,7 @@ func (s *scheduler) Run(ctx context.Context) {
 		}
 
 		if subCtx.Err() != nil {
-			s.log.Info().Msg("Waiting for the last few requests")
+			s.log.Info().Msg("Waiting for the last few requests before shutting down")
 			break
 		}
 
