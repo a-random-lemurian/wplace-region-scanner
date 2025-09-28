@@ -130,6 +130,11 @@ func (s *scheduler) Run(ctx context.Context) {
 			s.log.Info().Msg("Waiting for the last few requests")
 			break
 		}
+
+		// Once we move on past the first resumed X,
+		// reset Y to zero to avoid skipping
+		// any other tiles.
+		initY = 0
 	}
 
 	wg.Wait()
