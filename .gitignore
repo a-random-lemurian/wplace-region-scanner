@@ -2,3 +2,6 @@ logs
 wplace-region-scanner
 *.csv*
 resume
+*.db
+*.sqlite
+wplace512-regions.png
