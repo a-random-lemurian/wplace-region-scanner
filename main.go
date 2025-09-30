@@ -55,7 +55,7 @@ var cmdStart = &cobra.Command{
 }
 
 func init() {
-	cmdRoot.AddCommand(cmdStart)
+	cmdRoot.AddCommand(cmdStart, cmdVisualize, cmdVisualise)
 
 	crF := cmdRoot.PersistentFlags()
 	crF.StringP("config", "c", "config.yml", "Path to configuration file")
