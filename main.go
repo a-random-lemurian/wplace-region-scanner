@@ -6,6 +6,7 @@ import (
 	"os/signal"
 
 	utls "github.com/refraction-networking/utls"
+	"github.com/rs/zerolog"
 
 	"github.com/carlmjohnson/versioninfo"
 	"github.com/spf13/cobra"
