@@ -17,9 +17,35 @@ const worldSizeX = 2048
 const worldSizeY = 2048
 const regionSize = 4
 
+var log *zerolog.Logger
+var gv *viper.Viper
+
 var cmdRoot = &cobra.Command{
 	Use:     "wplace-region-scanner",
 	Version: versioninfo.Short(),
+	PersistentPreRunE: rootRun,
+}
+
+func rootRun(cmd *cobra.Command, args []string) error {
+	config, err := cmd.Flags().GetString("config")
+	if err != nil {
+		return err
+	}
+
+	v := viper.New()
+	v.AddConfigPath(".")
+	v.SetConfigFile(config)
+	err = v.ReadInConfig()
+	if err != nil {
+		return err
+	}
+
+	gv = v
+
+	log = getLogger(cmd, gv)
+	log.Trace().Msg("Loaded configuration file.")
+
+	return nil
 }
 
 var cmdStart = &cobra.Command{
@@ -44,22 +70,6 @@ func main() {
 }
 
 func runStart(cmd *cobra.Command, args []string) error {
-	config, err := cmd.Flags().GetString("config")
-	if err != nil {
-		return err
-	}
-
-	v := viper.New()
-	v.AddConfigPath(".")
-	v.SetConfigFile(config)
-	err = v.ReadInConfig()
-	if err != nil {
-		return err
-	}
-
-	log := getLogger(cmd, v)
-	log.Info().Msg("Loaded configuration file.")
-
 	rate := rate.NewLimiter(2, 1)
 
 	client, err := newUTLSClient(utls.HelloFirefox_Auto, log)
